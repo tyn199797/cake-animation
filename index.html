@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>蛋糕降落 + 烟花</title>
+<style>
+  body { 
+    margin: 0; 
+    height: 100vh; 
+    overflow: hidden; 
+    background: #ffe0e0; 
+    position: relative;
+  }
+
+  #cake {
+    width: 100px;
+    position: absolute;
+    top: -150px;
+    left: 50%;
+    transform: translateX(-50%);
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+
+  .confetti { 
+    position: absolute; 
+    opacity: 0.9; 
+    animation: fall linear infinite; 
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity:1;}
+    100% { transform: translateY(800px) rotate(360deg); opacity:0; }
+  }
+
+  .firework { 
+    position: absolute; 
+    border-radius: 50%; 
+    pointer-events: none; 
+    mix-blend-mode: screen; 
+  }
+</style>
+</head>
+<body>
+
+<img src="https://i.imgur.com/7yUvePI.png" id="cake">
+
+<script>
+const cake = document.getElementById('cake');
+let pos = -150, angle = 0;
+
+// 蛋糕降落 + 旋转 + 弹跳
+function dropCake() {
+  if(pos < window.innerHeight / 2 - 50){
+    pos += 4; angle +=5;
+    cake.style.top = pos + "px";
+    cake.style.transform = "translateX(-50%) rotate(" + angle + "deg)";
+    requestAnimationFrame(dropCake);
+  } else { bounceCake(); }
+}
+dropCake();
+
+function bounceCake(){
+  let bounce=0, dir=-1;
+  setInterval(()=>{
+    if(bounce>=10) dir=-1;
+    if(bounce<=-5) dir=1;
+    bounce+=dir;
+    cake.style.transform="translateX(-50%) rotate("+angle+"deg) translateY("+bounce+"px)";
+  },50);
+}
+
+// 彩带效果
+function createConfetti(){
+  const colors=["#FF0000","#FFBB00","#00FF00","#00FFFF","#FF00FF"];
+  const confetti=document.createElement('div');
+  confetti.className='confetti';
+  confetti.style.width=5+Math.random()*10+"px";
+  confetti.style.height=confetti.style.width;
+  confetti.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+  confetti.style.left=Math.random()*window.innerWidth+"px";
+  confetti.style.top="-10px";
+  confetti.style.animationDuration=2+Math.random()*2+"s";
+  confetti.style.borderRadius=Math.random()*50+"%";
+  document.body.appendChild(confetti);
+  setTimeout(()=>{ confetti.remove() },4000);
+}
+setInterval(createConfetti,150);
+
+// 点击蛋糕触发烟花
+cake.addEventListener('click',()=>{
+  createFireworks(window.innerWidth/2, window.innerHeight/2-50);
+});
+
+function createFireworks(x,y){
+  for(let i=0;i<30;i++){
+    const fw=document.createElement('div');
+    fw.className='firework';
+    fw.style.width=fw.style.height=5+Math.random()*5+"px";
+    fw.style.backgroundColor=["#FF0000","#FFBB00","#00FF00","#00FFFF","#FF00FF"][Math.floor(Math.random()*5)];
+    fw.style.left=x+"px";
+    fw.style.top=y+"px";
+    document.body.appendChild(fw);
+    let angle=Math.random()*2*Math.PI, speed=2+Math.random()*4;
+    let vx=Math.cos(angle)*speed, vy=Math.sin(angle)*speed, life=60;
+    const interval=setInterval(()=>{
+      vy+=0.05;
+      x+=vx; y+=vy;
+      fw.style.left=x+"px"; fw.style.top=y+"px";
+      life--; if(life<=0){ fw.remove(); clearInterval(interval); }
+    },16);
+  }
+}
+</script>
+</body>
+</html>
